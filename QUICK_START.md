@@ -12,7 +12,7 @@ Run from the cloned workshop folder containing compose.yaml. Keep your cases clo
 | Offline, after copying the complete USB kit locally | `./setup.ps1 -Mode Offline` | `bash setup.sh --offline` |
 | Local pilot with images already loaded and archives copied | `./setup.ps1 -Mode Local` | `bash setup.sh --local` |
 
-For online setup install GitHub CLI and sign in with `gh auth login` using an account with private repository access. Clone the instructor-specified release. The defaults are warriorcompanions/digital-forensics and v1.0.0-rc.1. For another release, use `./setup.ps1 -Repo OWNER/REPO -Tag TAG` or `LAB_REPO=OWNER/REPO LAB_TAG=TAG bash setup.sh`. Online setup replaces matching downloads in release-assets. If scripts are blocked, contact the instructor. Do not bypass local policy.
+For online setup install GitHub CLI and sign in with `gh auth login` using an account with private repository access. Clone the instructor-specified release. The defaults are 3RN13/digital-forensics-lab and v1.0.0-rc.1. For another release, use `./setup.ps1 -Repo OWNER/REPO -Tag TAG` or `LAB_REPO=OWNER/REPO LAB_TAG=TAG bash setup.sh`. Online setup replaces matching downloads in release-assets. If scripts are blocked, contact the instructor. Do not bypass local policy.
 
 For the offline route include offline/images-amd64.tar and offline/IMAGES.sha256. For both local and offline routes include the three archives and their .sha256 files under release-assets unless the lab evidence and symbols are already extracted. Use a trusted copy. Setup runs Python inside the lab container. No host Python is required. On WSL or Linux with approved sudo access for Docker, prefix the Bash setup command with `DOCKER_SUDO=1`.
 

@@ -11,7 +11,7 @@ mkdir -p release-assets cases cache
 if [[ "$mode" == --online ]]; then
   command -v gh >/dev/null || { echo 'Install GitHub CLI or use --local with the six release files.'; exit 1; }
   gh auth status --hostname github.com
-  gh release download "${LAB_TAG:-v1.0.0-rc.1}" --repo "${LAB_REPO:-warriorcompanions/digital-forensics}" --dir release-assets --clobber \
+  gh release download "${LAB_TAG:-v1.0.0-rc.1}" --repo "${LAB_REPO:-3RN13/digital-forensics-lab}" --dir release-assets --clobber \
     -p evidence-v4.zip -p evidence-v4.zip.sha256 -p symbols-v4.zip -p symbols-v4.zip.sha256 -p ransomcare4.raw.gz -p ransomcare4.raw.gz.sha256
 fi
 if [[ "$mode" == --offline ]]; then

@@ -1,6 +1,6 @@
 param(
     [ValidateSet('Online','Local','Offline')][string]$Mode = 'Online',
-    [string]$Repo = 'warriorcompanions/digital-forensics',
+    [string]$Repo = '3RN13/digital-forensics-lab',
     [string]$Tag = 'v1.0.0-rc.1'
 )
 $ErrorActionPreference = 'Stop'
