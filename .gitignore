@@ -1,0 +1,42 @@
+cases/*
+!cases/.gitkeep
+offline/*
+!offline/.gitkeep
+release-assets/
+evidence/*
+!evidence/secondary.img
+!evidence/SHA256SUMS
+!evidence/SHA256SUMS.base
+!evidence/.gitkeep
+.env
+*.tar
+*.raw
+*.vmem
+*.E01
+*.e01
+*.aut
+*.zip
+symbols/*
+!symbols/.gitkeep
+!symbols/SHA256SUMS
+cache/*
+!cache/.gitkeep
+cache-prep-*/
+
+*:Zone.Identifier
+
+# Compressed forensic evidence
+*.raw.gz
+*.img.gz
+*.tar.gz
+*.7z
+
+# Local investigator materials
+RELEASE-MANIFEST.txt
+ANSWER_KEY.md
+INSTRUCTOR_NOTES.md
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+*:Zone.Identifier

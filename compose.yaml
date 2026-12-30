@@ -1,0 +1,46 @@
+name: wc-forensics
+services:
+  dfir:
+    image: wc-forensics/dfir:v4-amd64
+    platform: linux/amd64
+    pull_policy: never
+    entrypoint: ["/bin/bash", "/scripts/entrypoint.sh"]
+    command: []
+    working_dir: /cases
+    environment:
+      TZ: UTC
+    network_mode: none
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./evidence:/evidence:ro
+      - ./cases:/cases
+      - ./scripts:/scripts:ro
+      - ./symbols:/symbols:ro
+      - ./cache:/volcache
+    stdin_open: true
+    tty: true
+  novnc:
+    image: wc-forensics/novnc:v4-amd64
+    platform: linux/amd64
+    pull_policy: never
+    environment:
+      DISPLAY_WIDTH: "1600"
+      DISPLAY_HEIGHT: "900"
+      RUN_XTERM: "no"
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8080}:8080"
+    networks: [gui]
+  autopsy:
+    image: wc-forensics/autopsy:v4-amd64
+    platform: linux/amd64
+    pull_policy: never
+    depends_on: [novnc]
+    environment:
+      DISPLAY: novnc:0.0
+      TZ: UTC
+    networks: [gui]
+    volumes:
+      - ./evidence:/evidence:ro
+      - ./cases:/cases
+networks:
+  gui: {}
