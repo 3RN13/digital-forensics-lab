@@ -19,10 +19,14 @@ try {
         if (!(Test-Path -LiteralPath 'evidence/ransomcare4.raw')) {
             foreach ($file in 'evidence-v4.zip','symbols-v4.zip','ransomcare4.raw.gz') {
                 if (!(Test-Path "release-assets/$file") -or !(Test-Path "release-assets/$file.sha256")) {
-                    throw "Missing $file or checksum. Copy the supplied release-assets folder next to compose.yaml."
+                    Write-Host 'Fetching lab files from GitHub Releases.'
+                    $Mode = 'Online'
+                    break
                 }
             }
         }
+    }
+    if ($Mode -eq 'Auto') {
         $ready = $true
         foreach ($tagName in 'dfir','autopsy','novnc') {
             try { & docker image inspect "wc-forensics/${tagName}:v4-amd64" 2>$null | Out-Null } catch { $ready = $false }

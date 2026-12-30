@@ -12,9 +12,12 @@ if [[ "$mode" == --auto ]]; then
   if [[ ! -s evidence/ransomcare4.raw ]]; then
     for file in evidence-v4.zip symbols-v4.zip ransomcare4.raw.gz; do
       [[ -s "release-assets/$file" && -s "release-assets/$file.sha256" ]] || {
-        echo "Missing $file or checksum. Copy the supplied release-assets folder next to compose.yaml."; exit 1; }
+        echo "Fetching lab files from GitHub Releases."
+        mode=--online; break; }
     done
   fi
+fi
+if [[ "$mode" == --auto ]]; then
   if bash scripts/setup-images.sh --verify-only >/dev/null 2>&1; then
     mode=--local
   elif [[ -f offline/images-amd64.tar ]]; then
