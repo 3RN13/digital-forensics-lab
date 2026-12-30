@@ -1,41 +1,42 @@
 # Digital Forensics Lab
 
-Recover a deleted archive from a USB image, compare two recovery methods and reconstruct Windows process activity from memory. The lab pairs **Autopsy** in a browser with **The Sleuth Kit, Foremost and Volatility 3** in a Docker terminal.
+Investigate deleted files and Windows memory with Autopsy, The Sleuth Kit, Foremost and Volatility 3.
 
-## Run the lab
+## Start the lab
 
-**[Start here for the complete setup guide](START_HERE.md)** · [Worksheet](WORKSHEET.md) · [Command reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+1. Start Docker Desktop in Linux container mode, or use Docker Engine with Compose v2. Plan for 30 GB of free space. The first launch needs internet access for Docker images unless they are already available locally.
+2. Extract the **class ZIP** into a local folder. Open a terminal in the folder with `compose.yaml`. If you cloned this repository, copy the supplied `release-assets` folder next to `compose.yaml` first. Leave the files inside it compressed.
+3. Run **one command** for your computer.
 
-> [!IMPORTANT]
-> A clone contains the scripts and one small disk image. To run the lab, you also need the matching evidence, symbols and Docker images. Reviewing the worksheet and reference requires no installation.
+| Terminal | Command |
+|---|---|
+| Windows PowerShell | `.\setup.ps1` |
+| WSL, Linux or macOS | `bash setup.sh` |
 
-Start Docker in Linux container mode. Open PowerShell on Windows or Terminal on macOS, Linux or WSL. From the folder containing `compose.yaml`, choose **one** route.
+Wait for the checks to pass. Open **[Autopsy](http://127.0.0.1:8080/vnc.html)** and confirm the application window appears. If setup prints another address, use that one.
 
-| What you have | Windows PowerShell | WSL, Linux or macOS |
-|---|---|---|
-| Complete reviewer kit copied to local storage | `.\setup.ps1 -Mode Offline` | `bash setup.sh --offline` |
-| Six release files and the three Docker images already loaded | `.\setup.ps1 -Mode Local` | `bash setup.sh --local` |
-| Access to the [published release](https://github.com/3RN13/digital-forensics-lab/releases) and authenticated GitHub CLI | `.\setup.ps1 -Repo 3RN13/digital-forensics-lab -Tag v1.0.0-rc.1` | `LAB_REPO=3RN13/digital-forensics-lab LAB_TAG=v1.0.0-rc.1 bash setup.sh` |
+## Try the tools
 
-If you have only the six files and need Docker images, follow [first-time setup](START_HERE.md#six-files). On WSL or Linux where Docker requires sudo, use `DOCKER_SUDO=1 bash setup.sh --local` or the equivalent for your chosen mode.
+**Disk analysis** — In Autopsy, create a single-user case under `/cases`. Add `/evidence/usb.E01` as a disk image, select UTC and open **File Views → Deleted Files**. Select a file to inspect its text and metadata.
 
-Once preflight passes, confirm [Autopsy](http://127.0.0.1:8080/vnc.html) opens. In your host terminal, run the following to enter the forensic workstation.
+**Memory analysis** — From the same folder, run the terminal command printed by setup. For most systems this is:
 
 ```sh
 docker compose run --rm --pull never dfir
 ```
 
-## What you will examine
+Inside the forensic terminal, run:
 
-| Evidence | Investigation |
-|---|---|
-| `usb.E01` and `usb.img` | Examine the same disk in two formats. Compare metadata recovery with signature carving. |
-| `secondary.img` | Examine a separate file system and identify a deleted entry. |
-| `memory.raw` | Compare process enumeration methods on a historical Windows XP capture. |
-| `ransomcare4.raw` | Reconstruct process relationships and build a timeline from Windows memory. |
+```sh
+vol -f /evidence/ransomcare4.raw windows.info
+```
 
-Treat these as independent sources. Save work under `/cases` and leave `/evidence` read-only. Never execute recovered files or contact observed addresses.
+Look for the Windows build and symbol path. Type `exit` to return to the host.
 
-Submit the [worksheet](WORKSHEET.md) and requested supporting output through the instructor's designated channel. Keep evidence, answers and case exports out of Git.
+## Finish and return
 
-See [attribution and handling](ATTRIBUTION.md) for the original projects and training data.
+Close the Autopsy case, exit the forensic terminal and run `docker compose down`. Your work stays in `cases/`. To return, run the same setup command. It reuses installed evidence and images.
+
+Keep evidence read-only. Save exports under `/cases`. Never run recovered files or contact addresses found in the evidence.
+
+[Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Sources and credits](ATTRIBUTION.md)

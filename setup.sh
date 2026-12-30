@@ -1,13 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-mode=${1:---online}
-case "$mode" in --online|--offline|--local) ;; *) echo 'Choose --online, --offline or --local'; exit 2;; esac
+mode=${1:---auto}
+case "$mode" in --auto|--online|--offline|--local) ;; *) echo 'Choose --online, --offline or --local'; exit 2;; esac
 D=(docker)
-if [[ ${DOCKER_SUDO:-0} == 1 ]]; then D=(sudo docker); fi
+if [[ ${DOCKER_SUDO:-0} == 1 ]]; then D=(sudo env LAB_PORT="${LAB_PORT:-8080}" docker); fi
 [[ $("${D[@]}" info --format '{{.OSType}}') == linux ]] || { echo 'Start Docker in Linux container mode.'; exit 1; }
 "${D[@]}" compose config -q
 mkdir -p release-assets cases cache
+if [[ "$mode" == --auto ]]; then
+  if [[ ! -s evidence/ransomcare4.raw ]]; then
+    for file in evidence-v4.zip symbols-v4.zip ransomcare4.raw.gz; do
+      [[ -s "release-assets/$file" && -s "release-assets/$file.sha256" ]] || {
+        echo "Missing $file or checksum. Copy the supplied release-assets folder next to compose.yaml."; exit 1; }
+    done
+  fi
+  if bash scripts/setup-images.sh --verify-only >/dev/null 2>&1; then
+    mode=--local
+  elif [[ -f offline/images-amd64.tar ]]; then
+    mode=--offline
+  else
+    echo "Downloading the three pinned Docker images."
+    bash scripts/setup-images.sh
+    mode=--local
+  fi
+fi
 if [[ "$mode" == --online ]]; then
   command -v gh >/dev/null || { echo 'Install GitHub CLI or use --local with the six release files.'; exit 1; }
   gh auth status --hostname github.com

@@ -1,12 +1,15 @@
 # Troubleshooting
-- Docker engine unavailable: start Docker Desktop. Windows: ensure WSL2 backend, virtualization, Linux containers; enable WSL integration if running from a user distro. `wsl --status` / `wsl --version` on Windows. Reboot if required. Use approved admin installation process; do not install or repair systems on class day if avoidable.
-- Docker permission denied on Linux/WSL: use approved Docker access. The Bash image helper supports `DOCKER_SUDO=1 bash scripts/setup-images.sh` if you have to use sudo. Prefix other Docker commands with sudo only when needed. Do not blindly add users to privileged groups.
-- macOS ARM: enable supported Docker Desktop amd64 emulation; if unavailable or too slow, pair with a validated Windows/Intel workstation.
-- Port occupied: stop your previous workshop GUI, or set `$env:LAB_PORT="8081"` in PowerShell / `export LAB_PORT=8081` in Terminal; run the GUI up command again; use http://localhost:8081/vnc.html.
-- Missing or mismatched image: confirm complete images.lock and exact tag; run online helper or load approved offline archive, then verify. Do not pull arbitrary latest. 
-- Manual image preparation if script execution is blocked: open images.lock; for each non-comment line, substitute the actual registry digest, local tag and expected image ID below. Run `docker pull --platform linux/amd64 REGISTRY_DIGEST`, then `docker image inspect --format '{{.Id}}|{{.Os}}/{{.Architecture}}' REGISTRY_DIGEST`. Match locked ID and linux/amd64 exactly, and only then run `docker tag REGISTRY_DIGEST LOCAL_TAG`. Inspect the local tag and compare again. On offline route simply load and verify all three local tags; do not pull.
-- Hash failed or missing evidence: verify extraction path and correct release; do not edit SHA256SUMS or regenerate the USB. Contact instructor.
-- GUI unavailable: `docker compose ps -a`, `docker compose logs --tail 80 novnc autopsy`, check local port. Do not expose the GUI on an external interface. Pair with a working GUI if necessary.
-- Volatility not available: `type vol` in the DFIR shell. Run preflight from the host. The wrapper invokes installed Volatility 3 with offline flags and mounted symbols. Missing symbols / unsatisfied requirements: confirm the matching symbol bundle and its manifest are present in symbols/. Do not enable network or try downloading during class; contact instructor. Cridex XP networking is unsupported; use the E1 alternate if its process plugins fail.
-- Foremost output directory exists: give it a new empty/nonexistent output directory. Use Python ZIP inspection as described in the reference.
-- Never execute recovered material or connect to observed remote IPs. Use the lab's authorized training files; keep evidence read-only.
+
+[Return to setup](README.md#start-the-lab)
+
+| Symptom | Action |
+|---|---|
+| Docker is unreachable | Start Docker. Check `docker info` and `docker compose version`. Windows users can use PowerShell or enable Docker Desktop integration for their WSL distribution. |
+| Permission denied on the Docker socket | On WSL or Linux with approved sudo access, use `DOCKER_SUDO=1 bash setup.sh`. Prefix later Docker commands with `sudo`. |
+| PowerShell blocks scripts | Use an approved PowerShell configuration or the integrated WSL terminal. |
+| Missing evidence | Use the class ZIP or copy the supplied `release-assets/` folder beside `compose.yaml`. It contains `evidence-v4.zip`, `symbols-v4.zip`, `ransomcare4.raw.gz` and the three matching `.sha256` files. |
+| Image download fails | Check access to Docker Hub and GHCR. For a disconnected installation, copy the supplied `offline/images-amd64.tar` and `offline/IMAGES.sha256` into the local lab folder's `offline/` directory. Run setup again. |
+| Port 8080 is busy | In PowerShell run `$env:LAB_PORT='8081'` then rerun setup. In Bash run `LAB_PORT=8081 bash setup.sh`. Use the printed URL. |
+| Apple Silicon | These images target linux/amd64. Check that Docker supports amd64 emulation on the device. |
+| Hash or symbol check fails | Stop. Record the failed filename and obtain the correct files. Leave the manifests unchanged. |
+| Browser opens but Autopsy is missing | Allow the application to start. Check `docker compose ps -a` and `docker compose logs --tail 60 novnc autopsy`. |

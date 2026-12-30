@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Online','Local','Offline')][string]$Mode = 'Online',
+    [ValidateSet('Auto','Online','Local','Offline')][string]$Mode = 'Auto',
     [string]$Repo = '3RN13/digital-forensics-lab',
     [string]$Tag = 'v1.0.0-rc.1'
 )
@@ -14,6 +14,25 @@ try {
     Invoke-LabDocker compose config -q
     foreach ($folder in 'release-assets','cases','cache') {
         New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    }
+    if ($Mode -eq 'Auto') {
+        if (!(Test-Path -LiteralPath 'evidence/ransomcare4.raw')) {
+            foreach ($file in 'evidence-v4.zip','symbols-v4.zip','ransomcare4.raw.gz') {
+                if (!(Test-Path "release-assets/$file") -or !(Test-Path "release-assets/$file.sha256")) {
+                    throw "Missing $file or checksum. Copy the supplied release-assets folder next to compose.yaml."
+                }
+            }
+        }
+        $ready = $true
+        foreach ($tagName in 'dfir','autopsy','novnc') {
+            try { & docker image inspect "wc-forensics/${tagName}:v4-amd64" 2>$null | Out-Null } catch { $ready = $false }
+            if ($LASTEXITCODE -ne 0) { $ready = $false }
+        }
+        $Mode = 'Local'
+        if (!$ready) {
+            if (Test-Path 'offline/images-amd64.tar') { $Mode = 'Offline' }
+            else { & ./scripts/setup-images.ps1 }
+        }
     }
     if ($Mode -eq 'Online') {
         & gh auth status --hostname github.com

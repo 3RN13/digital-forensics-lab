@@ -1,7 +1,8 @@
-# Attribution and handling
-- Adapted from Michael Borck's [forensics-docker-lab](https://github.com/michael-borck/forensics-docker-lab). Preserve upstream license/notice text and verify image redistribution terms.
-- Historical Cridex memory sample: [DFIR validation data](https://huggingface.co/datasets/jhenning/dfir-validation-data/blob/main/cridex.vmem). Review dataset terms.
-- RansomCare educational investigation: Ali Hadi's [DFIR training materials](https://www.ashemery.com/dfir.html). The instructor will document the exact locally tested raw image's origin, SHA-256 and permitted access/redistribution in the release manifest. Do not assume that a public download allows republishing.
-- Secondary disk: synthetic supplemental training artifact. Cases are independent; no endorsement or affiliation is implied.
-- [Volatility 3](https://github.com/volatilityfoundation/volatility3) and [symbol guidance](https://volatility3.readthedocs.io/en/latest/symbol-tables.html). Follow provider licensing and redistribution terms for symbol bundles.
-- Analysis only, in approved local environment. Keep evidence read-only. Do not execute recovered files, upload contents to online scanning services, or connect to observed endpoints.
+# Sources and handling
+
+- Environment adapted from Michael Borck’s [forensics-docker-lab](https://github.com/michael-borck/forensics-docker-lab). See [upstream license](UPSTREAM-LICENSE).
+- The USB raw and E01 images represent the same training disk. The small secondary disk is a separate synthetic image.
+- [Cridex memory sample](https://huggingface.co/datasets/jhenning/dfir-validation-data/blob/main/cridex.vmem) and [RansomCare training materials](https://www.ashemery.com/dfir.html) are independent investigations.
+- [Volatility symbol documentation](https://volatility3.readthedocs.io/en/latest/symbol-tables.html)
+
+Use the class materials in the approved training environment. Distribution of third-party data and software remains subject to each source’s terms.

@@ -2,7 +2,6 @@ cases/*
 !cases/.gitkeep
 offline/*
 !offline/.gitkeep
-release-assets/
 evidence/*
 !evidence/secondary.img
 !evidence/SHA256SUMS
@@ -40,3 +39,8 @@ INSTRUCTOR_NOTES.md
 .DS_Store
 Thumbs.db
 *:Zone.Identifier
+
+# Keep course answers and distributed data outside Git
+/WORKSHEET.md
+/release-assets/*
+!/release-assets/.gitkeep

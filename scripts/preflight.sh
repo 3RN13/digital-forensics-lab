@@ -41,7 +41,7 @@ if vol -f /evidence/memory.raw windows.info > "$logs/cridex-info.txt" 2>&1 &&
    grep -Eq '(^|[[:space:]])(System|explorer\.exe)([[:space:]]|$)' "$logs/cridex-psscan.txt"; then
     echo "PASS: optional Cridex process-scan warm-up available."
 else
-    echo "OPTIONAL Cridex: unsupported or symbols unavailable. Use RansomCare alternative for Q10."
+    echo "OPTIONAL Cridex: unsupported or symbols unavailable. Continue with RansomCare."
 fi
 echo "PASS: CLI tools, Volatility 3 RansomCare info/pslist offline, five evidence checks, symbols, E01 integrity, file systems and writable case folder."
 echo "Verify Autopsy GUI separately."
