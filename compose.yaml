@@ -1,46 +1,214 @@
-name: wc-forensics
-services:
-  dfir:
-    image: wc-forensics/dfir:v4-amd64
-    platform: linux/amd64
-    pull_policy: never
-    entrypoint: ["/bin/bash", "/scripts/entrypoint.sh"]
-    command: []
-    working_dir: /cases
-    environment:
-      TZ: UTC
-    network_mode: none
-    security_opt: ["no-new-privileges:true"]
-    volumes:
-      - ./evidence:/evidence:ro
-      - ./cases:/cases
-      - ./scripts:/scripts:ro
-      - ./symbols:/symbols:ro
-      - ./cache:/volcache
-    stdin_open: true
-    tty: true
-  novnc:
-    image: wc-forensics/novnc:v4-amd64
-    platform: linux/amd64
-    pull_policy: never
-    environment:
-      DISPLAY_WIDTH: "1600"
-      DISPLAY_HEIGHT: "900"
-      RUN_XTERM: "no"
-    ports:
-      - "127.0.0.1:${LAB_PORT:-8080}:8080"
-    networks: [gui]
-  autopsy:
-    image: wc-forensics/autopsy:v4-amd64
-    platform: linux/amd64
-    pull_policy: never
-    depends_on: [novnc]
-    environment:
-      DISPLAY: novnc:0.0
-      TZ: UTC
-    networks: [gui]
-    volumes:
-      - ./evidence:/evidence:ro
-      - ./cases:/cases
-networks:
-  gui: {}
+{
+  "services": {
+    "prepare": {
+      "network_mode": "none",
+      "entrypoint": [
+        "python3"
+      ],
+      "command": [
+        "-c",
+        "import subprocess, pathlib; subprocess.run(['python3','/scripts/prepare-lab.py'],check=True); [p.chmod(0o644) for p in pathlib.Path('/lab/evidence').glob('usb.*') if p.is_file()]"
+      ],
+      "restart": "no",
+      "volumes": [
+        "./scripts:/scripts:ro",
+        "./release-assets:/lab/release-assets:ro",
+        "./evidence:/lab/evidence",
+        "./symbols:/lab/symbols"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "platform": "linux/amd64",
+      "image": "ghcr.io/michael-borck/dfir-cli@sha256:01e6e45509d37f862d9a29583144345410808963ea3a7c40988e89f46b5f13ab",
+      "pull_policy": "missing"
+    },
+    "check": {
+      "command": [
+        "/scripts/preflight.sh"
+      ],
+      "entrypoint": [
+        "/bin/bash",
+        "/scripts/entrypoint.sh"
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "image": "ghcr.io/michael-borck/dfir-cli@sha256:01e6e45509d37f862d9a29583144345410808963ea3a7c40988e89f46b5f13ab",
+      "network_mode": "none",
+      "platform": "linux/amd64",
+      "pull_policy": "missing",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./evidence",
+          "target": "/evidence",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./cases",
+          "target": "/cases",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./scripts",
+          "target": "/scripts",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./symbols",
+          "target": "/symbols",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./cache",
+          "target": "/volcache",
+          "bind": {}
+        }
+      ],
+      "working_dir": "/cases",
+      "stdin_open": false,
+      "tty": false,
+      "restart": "no",
+      "depends_on": {
+        "prepare": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "dfir": {
+      "command": [],
+      "entrypoint": [
+        "/bin/bash",
+        "/scripts/entrypoint.sh"
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "image": "ghcr.io/michael-borck/dfir-cli@sha256:01e6e45509d37f862d9a29583144345410808963ea3a7c40988e89f46b5f13ab",
+      "network_mode": "none",
+      "platform": "linux/amd64",
+      "pull_policy": "missing",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./evidence",
+          "target": "/evidence",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./cases",
+          "target": "/cases",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./scripts",
+          "target": "/scripts",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./symbols",
+          "target": "/symbols",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./cache",
+          "target": "/volcache",
+          "bind": {}
+        }
+      ],
+      "working_dir": "/cases",
+      "stdin_open": true,
+      "tty": true,
+      "restart": "no",
+      "profiles": [
+        "terminal"
+      ]
+    },
+    "novnc": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "DISPLAY_HEIGHT": "900",
+        "DISPLAY_WIDTH": "1600",
+        "RUN_XTERM": "no"
+      },
+      "image": "theasp/novnc@sha256:6e4f7346150b07983c4bc0d445a6fb227302aed8d00fbfd9cfdf81b07f68851d",
+      "networks": {
+        "gui": null
+      },
+      "platform": "linux/amd64",
+      "pull_policy": "missing",
+      "ports": [
+        "127.0.0.1:${LAB_PORT:-18080}:8080"
+      ],
+      "depends_on": {
+        "check": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "restart": "no"
+    },
+    "autopsy": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "DISPLAY": "novnc:0.0",
+        "TZ": "UTC"
+      },
+      "image": "eecs388/autopsy@sha256:6afc77df01bb2c05e5e193d3a9f74be67d0d2bd5c88a3ae8ecc81dfb6e45abfa",
+      "networks": {
+        "gui": null
+      },
+      "platform": "linux/amd64",
+      "pull_policy": "missing",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./evidence",
+          "target": "/evidence",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./cases",
+          "target": "/cases",
+          "bind": {}
+        }
+      ],
+      "depends_on": {
+        "novnc": {
+          "condition": "service_started"
+        }
+      },
+      "restart": "no"
+    }
+  },
+  "networks": {
+    "gui": {
+      "driver": "bridge"
+    }
+  },
+  "name": "dfir-class-online"
+}
