@@ -1,60 +1,134 @@
-# Digital Forensics Lab
+<div align="center">
 
-**Disk recovery and Windows memory analysis · Intermediate · v2**
+# 🔍 Digital Forensics Lab
 
-A deleted archive turns up on removable media. Can you recover it two ways and prove the results agree? In a separate investigation, trace the process that launched a text editor and decide what an incident responder should collect next.
+### EVIDENCE HUNT &nbsp; / &nbsp; Disk recovery & Windows memory
 
-[Start here](START-HERE.txt) · [Interactive CTF](CTF.html) · [Challenge sheet](WORKSHEET.md) · [Fillable worksheet](WORKSHEET.pdf) · [Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+![Level — Intermediate](https://img.shields.io/badge/LEVEL-INTERMEDIATE-136f63?style=for-the-badge)
+![20 core flags](https://img.shields.io/badge/CORE-20%20FLAGS-115b99?style=for-the-badge)
+![100 points plus 10 bonus](https://img.shields.io/badge/SCORE-100%20%2B%2010-d78a14?style=for-the-badge)
 
-## Before class
+**A deleted ZIP. A hidden message. A text editor with an unexpected parent.**
 
-1. **Get the class ZIP.** In GitHub, sign in and open **Releases → Assets → Digital-Forensics-Lab-RC3.zip** or use the copy supplied by the instructor. A clone or GitHub's automatic source ZIP lacks the evidence. No Git or GitHub CLI installation is needed.
-2. **Prepare your machine a day or two early.** Start Docker Desktop in Linux container mode or Docker Engine with Compose v2 or later. Allow 30 GB free on a local drive. Windows users can use PowerShell directly. Configure the Docker backend before class. On Apple Silicon, test linux/amd64 emulation in advance.
-3. **Extract everything** to a writable folder outside cloud sync. Use a trusted copy and verify the supplied SHA-256 before extracting. Open a terminal in the folder containing `compose.yaml`. The first online start may download several GB. For USB setup, follow [the offline instructions](TROUBLESHOOTING.md#offline-kit) first.
+[**📦 Get the RC3 lab**](https://github.com/3RN13/digital-forensics-lab/releases/tag/v2.0.0-rc.3) &nbsp; · &nbsp; [**Quick start**](#quick-start) &nbsp; · &nbsp; [**How to play**](#how-to-play) &nbsp; · &nbsp; [**Troubleshooting**](TROUBLESHOOTING.md)
 
-## Start the lab
+</div>
 
-In the **host terminal** on Windows, macOS or Linux, run
+You and a partner will examine two disks and a Windows memory capture. Recover a deleted archive two ways, find a code inside a picture, then trace a short-lived process through memory. At the end, be ready to **show another analyst exactly where you found one flag**.
+
+> [!IMPORTANT]
+> **Before class, download `Digital-Forensics-Lab-RC3.zip` and its matching `.sha256` file from the [release assets](https://github.com/3RN13/digital-forensics-lab/releases/tag/v2.0.0-rc.3).** The lab ZIP is about 507 MB. GitHub’s **Code → Download ZIP**, the automatic source archives and a Git clone all leave out the evidence. You can do the entire lab without installing Git or GitHub CLI.
+
+## Quick start
+
+**Set up 24–48 hours early.** The first launch downloads several GB of Docker images. If you received a USB kit, follow the [offline instructions](TROUBLESHOOTING.md#offline-kit) before step 2.
+
+### 1 · Prepare your laptop
+
+- [ ] Sign in to GitHub with an account that can read this repository, or use the instructor-supplied package.
+- [ ] Start Docker Desktop in **Linux container mode**, or use Docker Engine with Compose v2 or later. Allow **30 GB free** on a local drive.
+- [ ] [Verify the ZIP’s SHA-256](TROUBLESHOOTING.md#verify-a-download). If it differs from the trusted checksum, stop and request a fresh copy.
+- [ ] Extract the entire ZIP to a local folder outside cloud sync. Leave the archives inside `release-assets` compressed.
+
+**Windows** users can work directly in PowerShell. **macOS and Linux** users can use Terminal. On Apple Silicon, confirm that Docker can run `linux/amd64` images before class. No separate forensic tool installs are needed.
+
+### 2 · Start the workstation
+
+Open a terminal **in the extracted folder containing `compose.yaml`**. This is your **host terminal**.
 
 ```sh
 docker compose up -d
 ```
 
-Allow the checks to finish. The Windows pilot took nearly three minutes for validation alone. For a status check, use `docker compose ps -a`. Both **prepare** and **check** should show **Exited (0)**. **novnc** and **autopsy** should be running. Stop if verification fails.
+Allow several minutes for setup. The lab unpacks the evidence, verifies its integrity and checks that Volatility can read the capture. Check progress with
 
-Open **[Autopsy in your browser](http://127.0.0.1:18080/vnc.html)**. If prompted, click Connect. Wait for the application window. Keep the browser open.
+```sh
+docker compose ps -a
+```
 
-In the same host terminal, start the **forensic shell**.
+| Service | Ready when | What it does |
+|---|---|---|
+| `prepare` | ✅ Exited (0) | Unpacks the evidence and Windows symbols |
+| `check` | ✅ Exited (0) | Verifies hashes, file systems, tools and case storage |
+| `novnc` | 🟢 Running | Connects your browser to the lab desktop |
+| `autopsy` | 🟢 Running | Hosts the graphical examination workspace |
+
+> [!TIP]
+> **Exited (0) means success.** The first two jobs finish and close. A large RAM image can take several minutes to verify. If a job exits with another code, [check the logs](TROUBLESHOOTING.md#if-startup-fails) before continuing.
+
+### 3 · Open your tools
+
+**Browser** → [Launch Autopsy](http://127.0.0.1:18080/vnc.html). Click **Connect** if prompted. Wait until you can see the application window.
+
+**Host terminal** → Open your forensic shell from the same folder.
 
 ```sh
 docker compose run --rm --no-deps dfir
 ```
 
-Inside the shell, run `ls -lh /evidence` and `vol -h`. Check that the files below are visible and Volatility 3 responds. You are ready. Leave the lab running if class is about to begin.
+**Forensic shell** → Check the evidence and Volatility help.
 
-## Investigate
+```sh
+ls -lh /evidence
+vol -h
+```
 
-Open **CTF.html** from the extracted folder in a desktop browser when class starts. Keep **TOOL-REFERENCE.html** in a second tab. The [fillable worksheet](WORKSHEET.pdf) is a fallback. Choose one format.
+**Local files** → Double-click `CTF.html` and `TOOL-REFERENCE.html` in the extracted folder. Use a desktop browser. Both work offline. Opening the HTML files on GitHub shows their source code.
 
-Work in pairs. Answer five practice questions, then solve 20 flags worth five points each. Two optional flags add up to ten bonus points. Swap roles at the memory round. Use the hints freely. Choose **Save my results** before refreshing or closing the tab. Keep results local and be ready to show one finding and its source.
+> [!NOTE]
+> **Ready for class?** You should see Autopsy, five evidence files alongside the manifests, Volatility 3 help and the CTF warm-up. Save the questions for class. If you finish early, [shut down](#finish-and-return) and keep the extracted folder.
 
-| Evidence in /evidence | Use |
+## How to play
+
+Work in pairs. One person drives the tools while the other checks the evidence and records results. **Switch roles for the memory round.** Only enter the requested value. A PID needs digits, a filename needs its extension, and a time needs the requested UTC format.
+
+| Round | Your task | Score |
+|---|---|---:|
+| 🧠 **Warm-up** | Make five quick decisions about volatile evidence, preservation, custody, hashes and network activity. | Practice |
+| 💾 **01–10 · Disk** | Recover deleted files, carve an archive, compare hashes and find the code in a recovered picture. | 50 |
+| 🧩 **11–20 · Memory** | Follow a process family, reconstruct its timeline and identify the tool that captured memory. | 50 |
+| ⚡ **B1–B2 · Bonus** | Identify a listening socket and investigate a process in a second, older capture. | +10 |
+
+**Hints and retries are free.** Open **Show hint** for a lead. Use the [tool reference](DFIR_TOOL_REFERENCE.md) for syntax. Prefer paper or a fillable form? Use [WORKSHEET.pdf](WORKSHEET.pdf) instead of the game. The [Markdown version](WORKSHEET.md) also has collapsible hints.
+
+### Case 01 · What survived deletion?
+
+Create a single-user case in Autopsy under `/cases`. Choose **Add Data Source → Disk Image or VM File**, select `/evidence/usb.E01` and use UTC. Start with **File Views → Deleted Files**. Add the second disk at flag 09 so your first count stays scoped to the USB.
+
+| Evidence | Where to look |
 |---|---|
-| usb.E01 and usb.img | Two representations of one USB device. Open the E01 in Autopsy and use the raw copy for recovery. |
-| secondary.img | A separate disk for comparison. |
-| ransomcare4.raw | Primary Windows memory investigation with Volatility 3. |
-| memory.raw | Optional legacy Cridex exercise. |
+| `usb.E01` | **Autopsy** for names, content, metadata and exports |
+| `usb.img` | **The Sleuth Kit** for file system records and **Foremost** for signature carving |
+| `secondary.img` | A separate disk with a deleted picture. Look beyond the filename. |
 
-Keep the investigations separate. The RAM and USB samples have no established relationship. Never execute recovered content, visit observed addresses or upload evidence. Keep the original files unchanged. Use **/cases** for exports, logs and working copies. In your local folder, these appear under **cases**. Only files in mounted storage survive the temporary shell.
+The E01 and raw image represent **one USB device**. Keep both ZIP recoveries so you can demonstrate whether they match.
+
+### Case 02 · Who started the editor?
+
+Switch to **Volatility 3** in the forensic shell. Begin with `/evidence/ransomcare4.raw`. Find the editor, trace its parent and compare creation and exit times. Watch for the collection tool’s own footprint.
+
+| Evidence | Where to look |
+|---|---|
+| `ransomcare4.raw` | Windows system information, process lists, parent IDs, command lines and network records |
+| `memory.raw` | Separate Cridex capture for B2. A process scan may find records the process list misses. |
+
+The disk and memory cases are independent. A shared filename or a close timestamp alone cannot connect them.
 
 ## Finish and return
 
-Close the Autopsy case and type `exit` in the forensic shell. Back in the host terminal, run
+1. **Save your score.** Click **Save my results (.txt)** before refreshing or closing the game. Keep the file local. Be ready to explain one finding, its source and what it cannot prove.
+2. **Save your work.** Put exports, notes and tool output under `/cases`. They appear in the local `cases` folder. Files elsewhere in the temporary shell may disappear when it closes.
+3. **Close the case** in Autopsy. Type `exit` in the forensic shell. Back in the **host terminal**, run
 
-```sh
-docker compose down
-```
+   ```sh
+   docker compose down
+   ```
 
-Keep the extracted folder. Return with `docker compose up -d` in that folder. If the lab is already running, just reopen the browser and forensic shell. Repeated startup can repeat integrity checks.
+To return, run `docker compose up -d` in the same extracted folder and reopen the tools. If the lab is still running, just reopen the browser and forensic shell.
 
-[Credits and handling](ATTRIBUTION.md) · [Upstream license](UPSTREAM-LICENSE)
+> [!WARNING]
+> Treat recovered data as untrusted. Keep the evidence read-only, never run recovered files, and do not contact addresses found in the captures. Keep evidence and case data off public scanning and sharing services.
+
+---
+
+**Need help?** [Startup guide](START-HERE.txt) · [Troubleshooting](TROUBLESHOOTING.md) · [Tool reference](DFIR_TOOL_REFERENCE.md) · [Credits](ATTRIBUTION.md) · [Upstream license](UPSTREAM-LICENSE)
