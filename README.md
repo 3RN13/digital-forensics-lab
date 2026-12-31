@@ -4,11 +4,11 @@
 
 A deleted archive turns up on removable media. Can you recover it two ways and prove the results agree? In a separate investigation, trace the process that launched a text editor and decide what an incident responder should collect next.
 
-[Start here](START-HERE.txt) · [Challenge sheet](WORKSHEET.md) · [Fillable worksheet](WORKSHEET.pdf) · [Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Start here](START-HERE.txt) · [Interactive CTF](CTF.html) · [Challenge sheet](WORKSHEET.md) · [Fillable worksheet](WORKSHEET.pdf) · [Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
 ## Before class
 
-1. **Get the class ZIP.** In GitHub, sign in and open **Releases → Assets → Digital-Forensics-Lab-v2.zip** or use the copy supplied by the instructor. A clone or GitHub's automatic source ZIP lacks the evidence. No Git or GitHub CLI installation is needed.
+1. **Get the class ZIP.** In GitHub, sign in and open **Releases → Assets → Digital-Forensics-Lab-RC3.zip** or use the copy supplied by the instructor. A clone or GitHub's automatic source ZIP lacks the evidence. No Git or GitHub CLI installation is needed.
 2. **Prepare your machine a day or two early.** Start Docker Desktop in Linux container mode or Docker Engine with Compose v2 or later. Allow 30 GB free on a local drive. Windows users can use PowerShell directly. Configure the Docker backend before class. On Apple Silicon, test linux/amd64 emulation in advance.
 3. **Extract everything** to a writable folder outside cloud sync. Use a trusted copy and verify the supplied SHA-256 before extracting. Open a terminal in the folder containing `compose.yaml`. The first online start may download several GB. For USB setup, follow [the offline instructions](TROUBLESHOOTING.md#offline-kit) first.
 
@@ -34,7 +34,9 @@ Inside the shell, run `ls -lh /evidence` and `vol -h`. Check that the files belo
 
 ## Investigate
 
-Work in pairs with one [worksheet](WORKSHEET.pdf). Rotate roles at the memory section. Record a short answer and a supporting path, output line or screenshot for each finding. Finish with a verbal handoff. Keep your working files locally.
+Open **CTF.html** from the extracted folder in a desktop browser when class starts. Keep **TOOL-REFERENCE.html** in a second tab. The [fillable worksheet](WORKSHEET.pdf) is a fallback. Choose one format.
+
+Work in pairs. Answer five practice questions, then solve 20 flags worth five points each. Two optional flags add up to ten bonus points. Swap roles at the memory round. Use the hints freely. Choose **Save my results** before refreshing or closing the tab. Keep results local and be ready to show one finding and its source.
 
 | Evidence in /evidence | Use |
 |---|---|

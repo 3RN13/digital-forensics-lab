@@ -27,7 +27,15 @@ Start in the folder containing compose.yaml. Use PowerShell or a terminal.
    ls -lh /evidence
    vol -h
 
-Open WORKSHEET.pdf and TOOL-REFERENCE.html. Both work offline.
+Before class, check that CTF.html opens in a desktop browser. Stop there.
+
+IN CLASS
+Open CTF.html and TOOL-REFERENCE.html from the extracted folder.
+Start with the five warm-up questions. Solve 20 flags in pairs, then try
+the two bonus flags. Swap roles at the memory round. Use WORKSHEET.pdf
+if the browser cannot score answers. You only need one answer format.
+Select Save my results before refreshing or closing the tab.
+Keep the results local and be ready to explain one finding.
 Save work under /cases. Do not run recovered files or contact observed hosts.
 
 TO FINISH

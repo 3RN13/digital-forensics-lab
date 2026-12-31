@@ -8,9 +8,9 @@ Compare the complete output hash with the trusted checksum supplied for that exa
 
 | System | Command |
 |---|---|
-| Windows PowerShell | `Get-FileHash ./Digital-Forensics-Lab-v2.zip -Algorithm SHA256` |
-| macOS | `shasum -a 256 -c Digital-Forensics-Lab-v2.zip.sha256` |
-| Linux or WSL | `sha256sum -c Digital-Forensics-Lab-v2.zip.sha256` |
+| Windows PowerShell | `Get-FileHash ./Digital-Forensics-Lab-RC3.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 -c Digital-Forensics-Lab-RC3.zip.sha256` |
+| Linux or WSL | `sha256sum -c Digital-Forensics-Lab-RC3.zip.sha256` |
 
 ## Offline kit
 

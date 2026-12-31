@@ -1,85 +1,287 @@
-# Evidence hunt · 100 points
+# Evidence hunt · Digital forensics CTF
 
-One sheet per pair. Enter short answers plus a source path, command or output reference. Keep long hashes and logs in /cases and cite the filename. Swap roles at 08. Keep this sheet for the debrief.
+20 flags × 5 points. Enter only the value, without a flag wrapper. Hints are free. Save proof under /cases for the debrief. Never run recovered files.
 
-Analysts __________  Case __________  UTC date __________
+Pair __________  Case __________  Score ____ / 100  Bonus ____ / 10
 
-In Autopsy, create a single-user case under /cases. Add /evidence/usb.E01 as a disk image using UTC. Use the raw USB for terminal recovery. Refer to [tool syntax](DFIR_TOOL_REFERENCE.md). Never execute recovered content.
+[Offline game](CTF.html) · [Fillable PDF](WORKSHEET.pdf) · [Tool reference](DFIR_TOOL_REFERENCE.md)
 
-## 01 · Custody and copy (10 points)
+## Warm-up · Before you open the evidence
 
-Give secondary.img an ID. Make a working image of it under /cases. Record UTC, who handed it to whom, purpose, both paths, tool and SHA-256 result. Label any simulated transfer.
+Choose one answer per question. Practice only. Your score is separate from the 100-point lab.
 
-Answer and source __________________________________________
+**W1 · A laptop is about to lose power. Which source is most likely to disappear?**
 
-## 02 · Live endpoint (5 points)
+- A. A saved event log
+- B. The contents of RAM
+- C. A browser history database
 
-An authorized team finds an unlocked, encrypted laptop. What would you preserve before power loss? Give one reason and one collection side effect to log.
+<details><summary>Hint</summary>
 
-Answer and source __________________________________________
+Think about which storage depends on power.
 
-## 03 · Trust the source (5 points)
+</details>
 
-Locate the USB E01 integrity result. Why can the raw and E01 file hashes differ even when both represent the same device?
+**W2 · You need to image a seized USB drive. What prevents writes to the source?**
 
-Answer and source __________________________________________
+- A. A validated write blocker
+- B. A hash calculated afterward
+- C. An encrypted destination
 
-## 04 · Deleted document (5 points)
+<details><summary>Hint</summary>
 
-In Autopsy, count deleted USB files. Export the confidential text. Give client, original path, export location and one labeled timestamp. What time does it fail to establish?
+Which control acts while the drive is connected?
 
-Answer and source __________________________________________
+</details>
 
-## 05 · Directory record (10 points)
+**W3 · Two analysts exchange a drive. Which record tracks who held it and when?**
 
-On usb.img identify the file system, volume label and deleted ZIP path. Recover it by metadata. Give its address, byte size and output path.
+- A. The file system timeline
+- B. The image verification log
+- C. The chain of custody
 
-Answer and source __________________________________________
+<details><summary>Hint</summary>
 
-## 06 · Carve it again (10 points)
+Follow the physical item from person to person.
 
-Carve the same archive from raw bytes. Give its byte offset, member name and size. Compare both recoveries and record a full SHA-256. What context did carving lose?
+</details>
 
-Answer and source __________________________________________
+**W4 · Your working copy matches the trusted SHA-256 of the original. What follows?**
 
-## 07 · Second device (10 points)
+- A. The capture includes every relevant artifact
+- B. The copy matches the reference bytes with high confidence
+- C. The original owner created every file
 
-Add secondary.img to the same Autopsy case. Give its file system and displayed deleted filename. What part of the name is uncertain? Why is this a second source?
+<details><summary>Hint</summary>
 
-Answer and source __________________________________________
+Separate integrity from completeness and authorship.
 
-## 08 · Capture context (5 points)
+</details>
 
-On ransomcare4.raw, report the kernel build, architecture and system time in UTC. What output shows symbols resolved?
+**W5 · A host connects to an outside IP on TCP 443. What can you report from that alone?**
 
-Answer and source __________________________________________
+- A. The host sent a particular document
+- B. A specific user initiated the session
+- C. A connection was observed to that endpoint
 
-## 09 · Who launched the editor? (10 points)
+<details><summary>Hint</summary>
 
-Trace notepad.exe back two generations. Report names and PIDs in parent-to-child order. How long did its immediate parent run? Give one reason to investigate.
+Which facts come directly from the connection record?
 
-Answer and source __________________________________________
+</details>
 
-## 10 · Collector footprint (5 points)
 
-Find the memory acquisition process and its command line. What arguments can you recover for the editor and its parent? Distinguish missing data from an empty command.
 
-Answer and source __________________________________________
+## USB and second disk
 
-## 11 · Reconstruct the sequence (10 points)
+Open usb.E01 in Autopsy. Use usb.img for raw analysis. Switch to secondary.img at 09.
 
-Record three dated UTC events for the process family. Cite a plugin for each. State one ordering or attribution limit. Keep the USB timeline separate.
+**01 · What is the SHA-256 of usb.img?**  
+Flag ___________________________
 
-Answer and source __________________________________________
+<details><summary>Hint</summary>
 
-## 12 · Brief the next analyst (15 points)
+Hash the raw file itself. Paste all 64 hex characters.
 
-Write three sentences. Give a USB finding with evidence, an independent memory finding with confidence and a limitation, then a specific follow-up that could test your interpretation.
+</details>
 
-Answer and source __________________________________________
+**02 · What volume label is on the USB?**  
+Flag ___________________________
 
-## Extra challenge
+<details><summary>Hint</summary>
 
-Optional +5 | Check network records in RAM for the editor or parent. Cite one row, assess attribution and name a network source that could corroborate it.
+Look at the boot sector in the file system summary.
 
-Discuss one claim with the group. No file upload is required.
+</details>
+
+**03 · How many deleted regular files are on this USB?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+In Autopsy, filter Deleted Files to usb.E01 before adding another source.
+
+</details>
+
+**04 · Which client is named in the deleted project text?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Read the Client line in the deleted text under Documents. Include the suffix.
+
+</details>
+
+**05 · What is the deleted ZIP’s metadata address?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Use the number next to the archive in the deleted directory listing.
+
+</details>
+
+**06 · At what byte offset does the carved ZIP start?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Carve ZIPs from usb.img. Check File Offset in the audit log. Enter digits only.
+
+</details>
+
+**07 · What filename is inside the carved ZIP?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+List the members without extracting them. Include the extension.
+
+</details>
+
+**08 · What are the first 12 hex characters of the recovered ZIP’s SHA-256?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Recover it again by metadata. Compare both full hashes before entering the prefix.
+
+</details>
+
+**09 · What file system is on secondary.img?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Add the second image as its own source. Inspect its file system details.
+
+</details>
+
+**10 · What code is printed inside the deleted picture?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Preview the deleted JPEG on secondary.img or carve it. Keep the hyphens.
+
+</details>
+
+## RansomCare memory
+
+Swap roles. Use Volatility 3 on ransomcare4.raw. All times are UTC.
+
+**11 · What is the Windows kernel build number?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Check system information. Take the final five digits of Major/Minor.
+
+</details>
+
+**12 · What PID belongs to notepad.exe?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Check the process list, including rows with an exit time.
+
+</details>
+
+**13 · Which PID launched that editor?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Read the editor’s PPID column. Use the process tree to cross-check.
+
+</details>
+
+**14 · What is the parent executable’s filename?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Match the PID from 13 to an image name. Include the extension.
+
+</details>
+
+**15 · Which PID is one generation above that executable?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Follow the parent link once more. Confirm it leads to the Windows shell.
+
+</details>
+
+**16 · How many seconds did the editor’s parent run?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Subtract its creation time from its exit time. Enter a whole number.
+
+</details>
+
+**17 · When did the editor exit in UTC?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Use the editor’s exit column. Enter HH:MM:SS only.
+
+</details>
+
+**18 · Which executable wrote the RAM image?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Find the command line containing ransomcare4.raw. Enter the full EXE filename.
+
+</details>
+
+**19 · What PID belongs to the acquisition tool?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Match the collector’s command line to its process row.
+
+</details>
+
+**20 · Which scan-only PID has an exit time later than SystemTime?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Compare the process list and pool scan. Check both extra rows against the RAM clock.
+
+</details>
+
+## Bonus flags
+
+Use RansomCare for B1 and the separate Cridex image for B2.
+
+**B1 · Which local IPv4 address listens on TCP port 139 for PID 4?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+In RansomCare network records, find the listener. Enter only the dotted address.
+
+</details>
+
+**B2 · In memory.raw, what PID is recorded for reader_sl.exe?**  
+Flag ___________________________
+
+<details><summary>Hint</summary>
+
+Switch to the Cridex sample. Scan process structures if the process list is empty.
+
+</details>
+
+## Finish
+
+Keep the results local. Be ready to show both ZIP recoveries and point to the parent and child in memory. Keep the disk and memory cases separate.
