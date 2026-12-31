@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Forensic tool reference</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font:17px/1.55 system-ui;color:#142d42;margin:3rem auto;max-width:940px;padding:0 4%}h2{margin-top:2em;border-bottom:2px solid #007870}a{color:#006860}table{width:100%;border-collapse:collapse}th,td{padding:.6em;text-align:left;vertical-align:top}tr:nth-child(even),pre{background:#eef6f6}th{background:#142d42;color:white}pre{padding:1em;overflow:auto}code{font-size:.92em;overflow-wrap:anywhere}nav ul{columns:2}@media print{body{font-size:10pt} tr,h2{break-inside:avoid}h2{break-after:avoid}}</style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#dfir-tool-reference" id="toc-dfir-tool-reference">DFIR
+tool reference</a>
+<ul>
+<li><a href="#shell-and-integrity" id="toc-shell-and-integrity">Shell
+and integrity</a></li>
+<li><a href="#the-sleuth-kit" id="toc-the-sleuth-kit">The Sleuth
+Kit</a></li>
+<li><a href="#carving-and-archives"
+id="toc-carving-and-archives">Carving and archives</a></li>
+<li><a href="#autopsy" id="toc-autopsy">Autopsy</a></li>
+<li><a href="#volatility-3" id="toc-volatility-3">Volatility 3</a></li>
+<li><a href="#network-reference" id="toc-network-reference">Network
+reference</a></li>
+<li><a href="#working-notes-for-this-exercise"
+id="toc-working-notes-for-this-exercise">Working notes for this
+exercise</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="dfir-tool-reference">DFIR tool reference</h1>
+<p>Run these commands in the DFIR container. Replace uppercase
+placeholders with actual paths or values. Save output under
+<code>/cases</code>, never <code>/evidence</code>. Use <code>-h</code>
+or the plugin's help for the installed version.</p>
+<h2 id="shell-and-integrity">Shell and integrity</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pwd</code></td>
+<td>Show current directory</td>
+</tr>
+<tr class="even">
+<td><code>ls -lh /evidence</code></td>
+<td>List evidence and sizes</td>
+</tr>
+<tr class="odd">
+<td><code>mkdir -p /cases/NAME</code></td>
+<td>Create a working folder</td>
+</tr>
+<tr class="even">
+<td><code>sha256sum FILE</code></td>
+<td>Calculate a file hash</td>
+</tr>
+<tr class="odd">
+<td><code>sha256sum -c SHA256SUMS</code></td>
+<td>Verify listed files from the manifest directory</td>
+</tr>
+<tr class="even">
+<td><code>ewfverify FILE.E01</code></td>
+<td>Verify the EWF payload</td>
+</tr>
+<tr class="odd">
+<td><code>file FILE</code></td>
+<td>Identify likely file type</td>
+</tr>
+<tr class="even">
+<td><code>cmp FILE1 FILE2</code></td>
+<td>Compare bytes; silence and exit status 0 mean identical</td>
+</tr>
+<tr class="odd">
+<td><code>COMMAND &gt; OUTPUT</code></td>
+<td>Save output, overwriting OUTPUT if it exists</td>
+</tr>
+<tr class="even">
+<td><code>COMMAND | tee OUTPUT</code></td>
+<td>Display and save output</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-sleuth-kit">The Sleuth Kit</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mmls IMAGE</code></td>
+<td>Show partition layout, if present</td>
+</tr>
+<tr class="even">
+<td><code>fsstat IMAGE</code></td>
+<td>Show file-system details</td>
+</tr>
+<tr class="odd">
+<td><code>fls -r -p IMAGE</code></td>
+<td>List entries recursively with paths</td>
+</tr>
+<tr class="even">
+<td><code>fls -r -d -p IMAGE</code></td>
+<td>List deleted entries</td>
+</tr>
+<tr class="odd">
+<td><code>istat IMAGE ADDRESS</code></td>
+<td>Inspect a metadata record</td>
+</tr>
+<tr class="even">
+<td><code>icat -r IMAGE ADDRESS &gt; /cases/recovered.bin</code></td>
+<td>Recover data using a metadata address</td>
+</tr>
+<tr class="odd">
+<td><code>blkls IMAGE &gt; /cases/unallocated.bin</code></td>
+<td>Export unallocated file-system blocks</td>
+</tr>
+<tr class="even">
+<td><code>fls -V</code></td>
+<td>Print tool version</td>
+</tr>
+</tbody>
+</table>
+<p>For a partitioned image, identify the file-system start sector with
+<code>mmls</code> and use <code>-o SECTOR</code> with supported tools.
+The offset is in sectors. Metadata addresses are not byte offsets. The
+USB lab image begins with a file system at sector zero.</p>
+<h2 id="carving-and-archives">Carving and archives</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>foremost -h</code></td>
+<td>Show available options</td>
+</tr>
+<tr class="even">
+<td><code>foremost -t zip -i IMAGE -o /cases/NEW_FOLDER</code></td>
+<td>Carve ZIP signatures to a new output folder</td>
+</tr>
+<tr class="odd">
+<td><code>cat /cases/NEW_FOLDER/audit.txt</code></td>
+<td>Review carve offsets and results</td>
+</tr>
+<tr class="even">
+<td><code>python3 -m zipfile -l ARCHIVE.zip</code></td>
+<td>List archive members</td>
+</tr>
+<tr class="odd">
+<td><code>python3 -m zipfile -t ARCHIVE.zip</code></td>
+<td>Test archive integrity</td>
+</tr>
+</tbody>
+</table>
+<p>Carving may lose names, paths and timestamps. Fragmentation or
+overwritten bytes can prevent recovery. Inspect archives without
+executing their contents. Use a fresh output directory for each Foremost
+run.</p>
+<h2 id="autopsy">Autopsy</h2>
+<p>Create a single-user case under <code>/cases</code>. Choose Add Data
+Source, Disk Image or VM File, and select the assigned image. Set UTC.
+In File Views, open Deleted Files. Inspect Text and File Metadata, then
+right-click a file and extract it to your case folder. Ingest results
+depend on selected modules. Avoid re-adding the same source solely to
+change display settings.</p>
+<h2 id="volatility-3">Volatility 3</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>vol -h</code></td>
+<td>List installed plugins</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.info</code></td>
+<td>Identify kernel and capture context</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.pslist</code></td>
+<td>List linked process structures</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.psscan</code></td>
+<td>Scan for process structures</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.pstree</code></td>
+<td>Show parent and child relationships</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.cmdline</code></td>
+<td>Inspect available command lines</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.malware.malfind</code></td>
+<td>Find potentially suspicious memory regions</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.netscan</code></td>
+<td>Scan supported Windows network structures</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.dlllist</code></td>
+<td>List available loaded DLLs</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.handles</code></td>
+<td>Inspect process handles</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.registry.hivelist</code></td>
+<td>List discoverable registry hives</td>
+</tr>
+<tr class="even">
+<td><code>vol -f RAM windows.filescan</code></td>
+<td>Scan for file objects</td>
+</tr>
+<tr class="odd">
+<td><code>vol -f RAM windows.pslist -h</code></td>
+<td>Show plugin-specific options</td>
+</tr>
+</tbody>
+</table>
+<p>Use the installed help to check plugin availability and filters. The
+workshop wrapper runs offline using the supplied symbols. XP does not
+support the Windows 10 netscan workflow here. Empty output, unavailable
+command lines and scan-only records require careful interpretation. A
+flagged region alone does not prove malware. Do not dump or execute
+code.</p>
+<h2 id="network-reference">Network reference</h2>
+<p>Wireshark is a lecture reference for this workshop. Open an
+authorized capture, use Statistics &gt; Conversations, then inspect
+packets. Example display filters include <code>dns</code>,
+<code>ip.addr == 192.0.2.10</code> and <code>tcp.stream eq 7</code>.
+Encryption may hide payload content. A connection alone does not
+establish data theft.</p>
+<h2 id="working-notes-for-this-exercise">Working notes for this
+exercise</h2>
+<p>Run these <strong>inside the forensic shell</strong>. Pick a new
+working folder each session. Variables disappear on exit. The files
+remain in cases.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">WORK</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> /cases/team.XXXXXX<span class="va">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">$WORK</span><span class="st">&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">USB</span><span class="op">=</span>/evidence/usb.img</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">RAM</span><span class="op">=</span>/evidence/ransomcare4.raw</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">date</span> <span class="at">-u</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Syntax or field</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Make a training copy of a regular image file</td>
+<td><code>dd if=/evidence/secondary.img of="$WORK/copy.img" bs=1M conv=excl</code></td>
+</tr>
+<tr class="even">
+<td>Record input and output hashes</td>
+<td><code>sha256sum /evidence/secondary.img "$WORK/copy.img" &gt; copy-hashes.txt</code></td>
+</tr>
+<tr class="odd">
+<td>Find logged evidence</td>
+<td>In a second <strong>host</strong> terminal use
+<code>docker compose logs check</code></td>
+</tr>
+<tr class="even">
+<td>Locate an exported file</td>
+<td><code>find /cases -type f -name '*.zip'</code></td>
+</tr>
+<tr class="odd">
+<td>Identify archive members and size</td>
+<td><code>python3 -m zipfile -l FILE.zip</code></td>
+</tr>
+<tr class="even">
+<td>Check an archive</td>
+<td><code>python3 -m zipfile -t FILE.zip</code>. Inspect all messages,
+including any bad member.</td>
+</tr>
+<tr class="odd">
+<td>Save process rows</td>
+<td><code>vol -f "$RAM" windows.pslist &gt; processes.txt</code></td>
+</tr>
+<tr class="even">
+<td>Narrow a saved listing</td>
+<td><code>grep -i 'NAME' processes.txt</code></td>
+</tr>
+<tr class="odd">
+<td>Look up a process by PID</td>
+<td><code>vol -f "$RAM" windows.pslist --pid NUMBER</code></td>
+</tr>
+<tr class="even">
+<td>Inspect a registry key, if resident</td>
+<td><code>vol -f "$RAM" windows.registry.printkey --key 'Software'</code></td>
+</tr>
+<tr class="odd">
+<td>Inspect text from a known log entry</td>
+<td><code>icat "$USB" ADDRESS</code> for a confirmed text record
+only</td>
+</tr>
+</tbody>
+</table>
+<p>Use the supplied file paths. Never aim dd at a device. The copy task
+simulates acquisition from a regular file. Live RAM capture and physical
+write blocking are discussion topics. Record collection time separately
+from event times. For the timeline, use CreateTime and ExitTime, retain
+UTC and mark events tied to the same second. A blank or dash means the
+field was unavailable to that plugin.</p>
+</body>
+</html>

@@ -1,0 +1,36 @@
+DIGITAL FORENSICS LAB  /  v2
+
+BEFORE CLASS
+Start Docker in Linux container mode. Allow 30 GB free. Use a local folder.
+Online ZIP  | Extract the complete class ZIP. First startup needs internet.
+USB kit     | Copy the whole USB lab folder to your computer first.
+              Only for the USB kit, run docker load -i offline/images-amd64.tar
+              from that folder after verifying the archive.
+
+Start in the folder containing compose.yaml. Use PowerShell or a terminal.
+
+1  Start the lab
+   docker compose up -d
+
+2  Check readiness
+   docker compose ps -a
+   prepare and check should exit with code 0. autopsy and novnc stay up.
+   If a check fails, stop and see TROUBLESHOOTING.md.
+
+3  Open Autopsy
+   http://127.0.0.1:18080/vnc.html
+
+4  Start the forensic shell from the same folder
+   docker compose run --rm --no-deps dfir
+
+5  In the forensic shell, check that the tools and evidence are available
+   ls -lh /evidence
+   vol -h
+
+Open WORKSHEET.pdf and TOOL-REFERENCE.html. Both work offline.
+Save work under /cases. Do not run recovered files or contact observed hosts.
+
+TO FINISH
+Close the case in Autopsy. Type exit in the forensic shell.
+In the original terminal, run docker compose down
+Keep this folder for the next session.

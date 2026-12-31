@@ -1,9 +1,7 @@
 *.sh text eol=lf
-*.ps1 text eol=crlf
-*.md text eol=lf
+*.py text eol=lf
 *.yaml text eol=lf
 images.lock text eol=lf
-evidence/SHA256SUMS text eol=lf
+**/SHA256SUMS text eol=lf
 *.img binary
-evidence/SHA256SUMS.base text eol=lf
-symbols/SHA256SUMS text eol=lf
+*.pdf binary

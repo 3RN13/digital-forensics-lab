@@ -28,7 +28,7 @@ Run these commands in the DFIR container. Replace uppercase placeholders with ac
 | `istat IMAGE ADDRESS` | Inspect a metadata record |
 | `icat -r IMAGE ADDRESS > /cases/recovered.bin` | Recover data using a metadata address |
 | `blkls IMAGE > /cases/unallocated.bin` | Export unallocated file-system blocks |
-| `fls -h` | Show options |
+| `fls -V` | Print tool version |
 
 For a partitioned image, identify the file-system start sector with `mmls` and use `-o SECTOR` with supported tools. The offset is in sectors. Metadata addresses are not byte offsets. The USB lab image begins with a file system at sector zero.
 
@@ -71,3 +71,32 @@ Use the installed help to check plugin availability and filters. The workshop wr
 ## Network reference
 
 Wireshark is a lecture reference for this workshop. Open an authorized capture, use Statistics > Conversations, then inspect packets. Example display filters include `dns`, `ip.addr == 192.0.2.10` and `tcp.stream eq 7`. Encryption may hide payload content. A connection alone does not establish data theft.
+
+## Working notes for this exercise
+
+Run these **inside the forensic shell**. Pick a new working folder each session. Variables disappear on exit. The files remain in cases.
+
+```bash
+WORK=$(mktemp -d /cases/team.XXXXXX)
+cd "$WORK"
+pwd
+USB=/evidence/usb.img
+RAM=/evidence/ransomcare4.raw
+date -u
+```
+
+| Question | Syntax or field |
+|---|---|
+| Make a training copy of a regular image file | `dd if=/evidence/secondary.img of="$WORK/copy.img" bs=1M conv=excl` |
+| Record input and output hashes | `sha256sum /evidence/secondary.img "$WORK/copy.img" > copy-hashes.txt` |
+| Find logged evidence | In a second **host** terminal use `docker compose logs check` |
+| Locate an exported file | `find /cases -type f -name '*.zip'` |
+| Identify archive members and size | `python3 -m zipfile -l FILE.zip` |
+| Check an archive | `python3 -m zipfile -t FILE.zip`. Inspect all messages, including any bad member. |
+| Save process rows | `vol -f "$RAM" windows.pslist > processes.txt` |
+| Narrow a saved listing | `grep -i 'NAME' processes.txt` |
+| Look up a process by PID | `vol -f "$RAM" windows.pslist --pid NUMBER` |
+| Inspect a registry key, if resident | `vol -f "$RAM" windows.registry.printkey --key 'Software'` |
+| Inspect text from a known log entry | `icat "$USB" ADDRESS` for a confirmed text record only |
+
+Use the supplied file paths. Never aim dd at a device. The copy task simulates acquisition from a regular file. Live RAM capture and physical write blocking are discussion topics. Record collection time separately from event times. For the timeline, use CreateTime and ExitTime, retain UTC and mark events tied to the same second. A blank or dash means the field was unavailable to that plugin.

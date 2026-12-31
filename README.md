@@ -1,52 +1,58 @@
 # Digital Forensics Lab
 
-Investigate deleted files and Windows memory with Autopsy, The Sleuth Kit, Foremost and Volatility 3.
+**Disk recovery and Windows memory analysis · Intermediate · v2**
+
+A deleted archive turns up on removable media. Can you recover it two ways and prove the results agree? In a separate investigation, trace the process that launched a text editor and decide what an incident responder should collect next.
+
+[Start here](START-HERE.txt) · [Challenge sheet](WORKSHEET.md) · [Fillable worksheet](WORKSHEET.pdf) · [Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+## Before class
+
+1. **Get the class ZIP.** In GitHub, sign in and open **Releases → Assets → Digital-Forensics-Lab-v2.zip** or use the copy supplied by the instructor. A clone or GitHub's automatic source ZIP lacks the evidence. No Git or GitHub CLI installation is needed.
+2. **Prepare your machine a day or two early.** Start Docker Desktop in Linux container mode or Docker Engine with Compose v2 or later. Allow 30 GB free on a local drive. Windows users can use PowerShell directly. Configure the Docker backend before class. On Apple Silicon, test linux/amd64 emulation in advance.
+3. **Extract everything** to a writable folder outside cloud sync. Use a trusted copy and verify the supplied SHA-256 before extracting. Open a terminal in the folder containing `compose.yaml`. The first online start may download several GB. For USB setup, follow [the offline instructions](TROUBLESHOOTING.md#offline-kit) first.
 
 ## Start the lab
 
-You need access to this private repository, Git, GitHub CLI (gh), Docker with Compose v2 and about 30 GB free. Start Docker in Linux container mode. On Windows, use PowerShell or a Docker-integrated WSL distribution. Use the same terminal for sign-in and setup.
-
-### First launch
-
-Connect to the internet. Sign in with the account that has repository access. Skip sign-in if already authenticated. If you already cloned the repository, open it and go straight to the setup command.
+In the **host terminal** on Windows, macOS or Linux, run
 
 ```sh
-gh auth login --hostname github.com
-gh repo clone 3RN13/digital-forensics-lab
-cd digital-forensics-lab
+docker compose up -d
 ```
 
-Setup downloads the evidence and symbols from the private GitHub release and gets the Docker images. Keep the terminal open while the files are verified and unpacked.
+Allow the checks to finish. The Windows pilot took nearly three minutes for validation alone. For a status check, use `docker compose ps -a`. Both **prepare** and **check** should show **Exited (0)**. **novnc** and **autopsy** should be running. Stop if verification fails.
 
-| Terminal | Command |
+Open **[Autopsy in your browser](http://127.0.0.1:18080/vnc.html)**. If prompted, click Connect. Wait for the application window. Keep the browser open.
+
+In the same host terminal, start the **forensic shell**.
+
+```sh
+docker compose run --rm --no-deps dfir
+```
+
+Inside the shell, run `ls -lh /evidence` and `vol -h`. Check that the files below are visible and Volatility 3 responds. You are ready. Leave the lab running if class is about to begin.
+
+## Investigate
+
+Work in pairs with one [worksheet](WORKSHEET.pdf). Rotate roles at the memory section. Record a short answer and a supporting path, output line or screenshot for each finding. Finish with a verbal handoff. Keep your working files locally.
+
+| Evidence in /evidence | Use |
 |---|---|
-| Windows PowerShell | `.\setup.ps1` |
-| WSL, Linux or macOS | `bash setup.sh` |
+| usb.E01 and usb.img | Two representations of one USB device. Open the E01 in Autopsy and use the raw copy for recovery. |
+| secondary.img | A separate disk for comparison. |
+| ransomcare4.raw | Primary Windows memory investigation with Volatility 3. |
+| memory.raw | Optional legacy Cridex exercise. |
 
-Wait for the checks to pass. Open **[Autopsy](http://127.0.0.1:8080/vnc.html)** and confirm the application window appears. If setup prints another address, use that one.
-
-## Try the tools
-
-**Disk analysis** — In Autopsy, create a single-user case under `/cases`. Add `/evidence/usb.E01` as a disk image, select UTC and open **File Views → Deleted Files**. Select a file to inspect its text and metadata.
-
-**Memory analysis** — From the same folder, run the terminal command printed by setup. For most systems this is:
-
-```sh
-docker compose run --rm --pull never dfir
-```
-
-Inside the forensic terminal, run:
-
-```sh
-vol -f /evidence/ransomcare4.raw windows.info
-```
-
-Look for the Windows build and symbol path. Type `exit` to return to the host.
+Keep the investigations separate. The RAM and USB samples have no established relationship. Never execute recovered content, visit observed addresses or upload evidence. Keep the original files unchanged. Use **/cases** for exports, logs and working copies. In your local folder, these appear under **cases**. Only files in mounted storage survive the temporary shell.
 
 ## Finish and return
 
-Close the Autopsy case, exit the forensic terminal and run `docker compose down`. Your work stays in `cases/`. To return, run the same setup command. It reuses installed evidence and images.
+Close the Autopsy case and type `exit` in the forensic shell. Back in the host terminal, run
 
-Keep evidence read-only. Save exports under `/cases`. Never run recovered files or contact addresses found in the evidence.
+```sh
+docker compose down
+```
 
-[Tool reference](DFIR_TOOL_REFERENCE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Sources and credits](ATTRIBUTION.md)
+Keep the extracted folder. Return with `docker compose up -d` in that folder. If the lab is already running, just reopen the browser and forensic shell. Repeated startup can repeat integrity checks.
+
+[Credits and handling](ATTRIBUTION.md) · [Upstream license](UPSTREAM-LICENSE)
